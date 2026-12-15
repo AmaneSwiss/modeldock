@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ModelDock · Model manager</title>
+<script src="/translations.js"></script>
+<script src="/i18n.js"></script>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="bar wrap">
+<div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="var(--logo)"/><path d="M7 13 18 7l11 6-11 6z" fill="var(--logo-mark)"/><path d="m7 18 11 6 11-6M7 23l11 6 11-6" fill="none" stroke="var(--logo-mark)" stroke-width="2.2" stroke-linejoin="round"/></svg>ModelDock</div>
+<nav><button data-tab="catalog"><span data-i18n="catalog">Catalog</span></button><button data-tab="library"><span data-i18n="library">Library</span> <span id="count">0</span></button><button data-tab="api"><span data-i18n="models">API &amp; models</span></button></nav>
+<div class="account"><label class="language">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><bdi aria-hidden="true">EN</bdi><select aria-label="Language"></select></label>
+<button class="theme-trigger" data-appearance aria-haspopup="dialog" aria-controls="appearance" data-label="appearance" aria-label="Appearance" title="Appearance">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z"/></svg>
+<span data-i18n="appearance">Appearance</span>
+</button>
+<button class="quiet" id="lock"><span data-i18n="access">Access</span></button>
+</div>
+</div></header>
+<main class="wrap">
+<div id="notice" role="alert" hidden></div>
+<section id="catalog">
+<div class="heading"><div><div class="eyebrow">HUGGING FACE HUB</div><h1><span data-i18n="discover">Discover models</span></h1></div>
+<a href="https://huggingface.co/models" target="_blank" rel="noreferrer">Hugging Face ↗</a></div>
+<form id="search"><div class="input"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" data-label="searchHint" data-placeholder="searchHint" aria-label="Model or organization" placeholder="Model or organization"></div>
+<label class="check"><input type="checkbox" id="gguf" checked> <span data-i18n="gguf">GGUF only</span></label><button class="primary"><span data-i18n="search">Search</span></button></form>
+<div class="columns">
+<article><div class="row"><h2><span data-i18n="repos">Repositories</span></h2><small id="total"></small></div><div class="scroll" id="repos"></div></article>
+<article class="detail"><div class="row"><h2 id="repoTitle" dir="auto">Files</h2><a id="source" rel="noreferrer" target="_blank" hidden><span data-i18n="details">Details</span> ↗</a></div>
+<div id="tools" class="row"><input type="search" id="filter" data-label="filter" data-placeholder="filter" placeholder="Filter files" aria-label="Filter files"><button class="quiet" id="all"><span data-i18n="select">Select visible</span></button></div>
+<div class="scroll" id="files"></div>
+<div class="foot"><label for="folder"><span data-i18n="folder">Destination folder under</span> <code id="root"></code></label><input id="folder" value="library" placeholder="llm/qwen" dir="ltr" required><label class="check option"><input type="checkbox" id="autoNew"> <span data-i18n="autoUpdate">Install updates automatically</span></label><div class="row"><span id="summary"></span><button class="primary" id="download" disabled><span data-i18n="download">Download</span> ↓</button></div></div>
+</article></div>
+</section>
+<section id="library" hidden>
+<div class="heading"><div><div class="eyebrow"><span data-i18n="local">LOCAL STORAGE</span></div><h1><span data-i18n="library">Library</span></h1></div><button class="primary" id="discover">+ <span data-i18n="find">Find models</span></button></div>
+<article><div class="row updateBar"><div><h2><span data-i18n="checks">Updates and GGUF validation</span></h2><p id="schedule"></p></div><button id="scan"><span data-i18n="check">Check now</span></button></div>
+<div class="row"><h2 id="storage" dir="auto">Files</h2><small id="size"></small></div><div id="jobs"></div></article>
+</section>
+<section id="api" hidden>
+<div class="heading"><div><div class="eyebrow"><span data-i18n="inference">INFERENCE</span></div><h1><span data-i18n="models">API &amp; models</span></h1></div><button id="refresh"><span data-i18n="refresh">Refresh</span></button></div>
+<div class="columns"><article><div class="row"><h2><span data-i18n="endpoints">Endpoints</span></h2></div><div class="pad" id="endpoints"></div></article>
+<article><div class="row"><h2><span data-i18n="available">Available models</span></h2></div><div id="models"></div></article></div>
+</section>
+</main>
+<dialog id="login"><form id="auth"><div class="row"><h2><span data-i18n="admin">Admin sign-in</span></h2><div class="account"><label class="language">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><bdi aria-hidden="true">EN</bdi><select aria-label="Language"></select></label><button type="button" class="theme-trigger" data-appearance aria-haspopup="dialog" aria-controls="appearance" data-label="appearance" aria-label="Appearance" title="Appearance"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button></div></div><p><span data-i18n="loginHint">Enter the server’s admin key. This tab keeps it until you sign out or close the tab.</span></p><input type="password" id="password" dir="ltr" data-label="adminKey" aria-label="Admin key" autocomplete="current-password" required><div class="row"><button type="button" id="logout"><span data-i18n="signOut">Sign out</span></button><button class="primary"><span data-i18n="signIn">Sign in</span></button></div></form></dialog>
+<dialog id="importDialog"><form id="importForm"><h2><span data-i18n="importModel">Import into Ollama</span></h2><p><span data-i18n="importHint">Ollama stores its own copy. Choose a model name that is not already in use.</span></p><input id="alias" dir="ltr" data-label="modelName" aria-label="Ollama model name" pattern="[a-z0-9][a-z0-9._\-]{0,90}" required><div class="row"><button type="button" id="cancel"><span data-i18n="cancel">Cancel</span></button><button class="primary"><span data-i18n="startImport">Start import</span></button></div></form></dialog>
+<dialog id="appearance" aria-labelledby="appearance-title">
+<form method="dialog">
+<div class="row"><h2 id="appearance-title"><span data-i18n="appearance">Appearance</span></h2><button class="close" data-label="close" aria-label="Close">×</button></div>
+<fieldset>
+<legend><span data-i18n="mode">Mode</span></legend>
+<div class="choices modes">
+<label><input type="radio" name="mode" value="system" checked><span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></svg><span data-i18n="system">System</span></span></label>
+<label><input type="radio" name="mode" value="light"><span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span data-i18n="light">Light</span></span></label>
+<label><input type="radio" name="mode" value="dark"><span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2a9 9 0 1 0 10.8 10.8Z"/></svg><span data-i18n="dark">Dark</span></span></label>
+</div>
+<p id="modeHint">System follows your browser’s color scheme.</p>
+</fieldset>
+<fieldset>
+<legend><span data-i18n="accent">Accent color</span></legend>
+<div class="choices swatches">
+<label><input type="radio" name="accent" value="green" checked><span><i data-color="green"></i><span data-i18n="green">Green</span></span></label>
+<label><input type="radio" name="accent" value="blue"><span><i data-color="blue"></i><span data-i18n="blue">Blue</span></span></label>
+<label><input type="radio" name="accent" value="purple"><span><i data-color="purple"></i><span data-i18n="purple">Purple</span></span></label>
+<label><input type="radio" name="accent" value="cyan"><span><i data-color="cyan"></i><span data-i18n="teal">Teal</span></span></label>
+<label><input type="radio" name="accent" value="orange"><span><i data-color="orange"></i><span data-i18n="orange">Orange</span></span></label>
+<label><input type="radio" name="accent" value="pink"><span><i data-color="pink"></i><span data-i18n="pink">Pink</span></span></label>
+</div>
+</fieldset>
+<div class="row"><button type="button" id="resetTheme" class="quiet"><span data-i18n="reset">Reset</span></button><button class="primary"><span data-i18n="done">Done</span></button></div>
+</form>
+</dialog>
+</body></html>

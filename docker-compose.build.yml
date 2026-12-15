@@ -1,0 +1,8 @@
+services:
+  modeldock:
+    extends:
+      file: docker-compose.yml
+      service: modeldock
+    image: modeldock:local
+    build: .
+    pull_policy: build

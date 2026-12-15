@@ -1,0 +1,26 @@
+services:
+  modeldock:
+    container_name: modeldock
+    hostname: modeldock
+    image: amaneswiss/modeldock:latest
+    restart: unless-stopped
+    network_mode: bridge
+    user: "${MODELDOCK_UID:-1000}:${MODELDOCK_GID:-1000}"
+    mem_limit: 1g
+    read_only: true
+    environment:
+      MODELDOCK_LISTEN: "${MODELDOCK_LISTEN:-0.0.0.0}"
+      MODELDOCK_PORT: "${MODELDOCK_PORT:-8787}"
+      MODELDOCK_DATA: "${MODELDOCK_CONTAINER_DATA:-/models}"
+      MODELDOCK_CHECK_INTERVAL: "${MODELDOCK_CHECK_INTERVAL:-24h}"
+      MODELDOCK_PUBLIC_API: "${MODELDOCK_PUBLIC_API:-false}"
+      OLLAMA_URL: "${OLLAMA_URL:-}"
+      STRATA_URL: "${STRATA_URL:-}"
+      MODELDOCK_ADMIN_KEY: "${MODELDOCK_ADMIN_KEY:-}"
+      MODELDOCK_API_KEY: "${MODELDOCK_API_KEY:-}"
+      HF_ACCESS_TOKEN: "${HF_ACCESS_TOKEN:-}"
+      STRATA_API_KEY: "${STRATA_API_KEY:-}"
+    volumes:
+      - "${MODELDOCK_DATA:-./models}:${MODELDOCK_CONTAINER_DATA:-/models}"
+    ports:
+      - "${MODELDOCK_PORTS:-${MODELDOCK_PORT:-8787}:${MODELDOCK_PORT:-8787}}"

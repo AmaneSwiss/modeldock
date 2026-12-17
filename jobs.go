@@ -66,15 +66,57 @@ func (s *server) load() error {
 		if j.Status == "updating" {
 			j.Status = "update-queued"
 		}
-		if j.Digest != "" {
-			j.Blocked = s.inspect(j)
-			j.VerifiedAt = time.Now().Unix()
-			if j.Blocked != "" {
-				j.Status = "ready"
-			}
-		}
 	}
 	return nil
+}
+
+// verify inspects local files in the background so startup does not wait for
+// large libraries. Results are written back as each file completes.
+func (s *server) verify(ctx context.Context) {
+	s.mu.Lock()
+	jobs := make([]job, 0, len(s.jobs))
+	for _, j := range s.jobs {
+		if j.Digest != "" {
+			jobs = append(jobs, *j)
+		}
+	}
+	s.mu.Unlock()
+	dirty := false
+	lastSave := time.Now()
+	for i, before := range jobs {
+		if ctx.Err() != nil {
+			break
+		}
+		blocked := s.inspect(&before)
+		s.mu.Lock()
+		for _, j := range s.jobs {
+			if j.ID == before.ID && j.Revision == before.Revision && j.Path == before.Path && j.Digest == before.Digest {
+				j.Blocked = blocked
+				j.VerifiedAt = time.Now().Unix()
+				if blocked != "" && j.Status == "update-queued" {
+					j.Status = "ready"
+				}
+				dirty = true
+				break
+			}
+		}
+		if dirty && (i%100 == 99 || time.Since(lastSave) >= 5*time.Second) {
+			if err := s.save(); err != nil {
+				log.Printf("Could not save the catalog (%v)", err)
+			} else {
+				dirty = false
+			}
+			lastSave = time.Now()
+		}
+		s.mu.Unlock()
+	}
+	if dirty {
+		s.mu.Lock()
+		if err := s.save(); err != nil {
+			log.Printf("Could not save the catalog (%v)", err)
+		}
+		s.mu.Unlock()
+	}
 }
 
 // All changes to the catalog are serialized by mu.

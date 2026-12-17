@@ -225,6 +225,10 @@ func TestExistingGGUF(t *testing.T) {
 	if e := s.load(); e != nil {
 		t.Fatal(e)
 	}
+	if s.jobs[0].Blocked != "" {
+		t.Fatal("load inspected files synchronously")
+	}
+	s.verify(t.Context())
 	if s.jobs[0].Blocked == "" || call(s, fileURL, "", "client").Code != 404 || strings.Contains(call(s, "/api/models", "", "client").Body.String(), "demo") {
 		t.Fatal("invalid GGUF in library")
 	}

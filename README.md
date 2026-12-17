@@ -209,7 +209,7 @@ ModelDock also validates `.gguf` files locally without running model code or loa
 
 - ModelDock checks the signature, version (v2 or v3), metadata lengths, dimensions, block sizes, tensor positions, and expected end of file. It rejects unsupported types and files it cannot validate.
 - Only the required zero padding is allowed between the header and data or between tensors. A file may end immediately after the last tensor or after complete zero padding to the next alignment boundary. Truncated data, extra gaps, and appended bytes fail validation.
-- ModelDock checks each download before publication, existing catalog entries at startup, files during update checks, and files before serving them or importing them into Ollama. It blocks access to invalid local files and leaves them on disk. After fixing a file, select **Check now**.
+- ModelDock checks each download before publication, existing catalog entries in the background at startup, files during update checks, and files before serving them or importing them into Ollama. Startup does not wait for large libraries to finish validation. ModelDock blocks access to invalid local files and leaves them on disk. After fixing a file, select **Check now**.
 
 These checks detect unexpected bytes outside declared data regions. They do not analyze the meaning of model weights, inspect chat templates, or scan the host for malware. ModelDock calculates the content hash during download. Later structural checks skip rereading the complete weights. A valid structure alone does not guarantee that a file is trustworthy.
 

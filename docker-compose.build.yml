@@ -3,6 +3,6 @@ services:
     extends:
       file: docker-compose.yml
       service: modeldock
-    image: modeldock:local
+    image: ${MAINTAINER:+${MAINTAINER}/}modeldock:latest
     build: .
     pull_policy: build

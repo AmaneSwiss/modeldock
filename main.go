@@ -125,7 +125,10 @@ func main() {
 	must(s.initKeys(log.Default()))
 	var tasks sync.WaitGroup
 	tasks.Go(func() { s.worker(ctx) })
-	tasks.Go(func() { s.checkLoop(ctx) })
+	tasks.Go(func() {
+		s.verify(ctx)
+		s.checkLoop(ctx)
+	})
 	go func() { <-ctx.Done(); srv.Close() }()
 	log.Printf("ModelDock · http://%s · %s", listener.Addr(), location)
 	if err = srv.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
